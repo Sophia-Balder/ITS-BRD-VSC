@@ -18,6 +18,7 @@ ConstByteA  EQU 0xaffe
     AREA DATA, DATA, align=2    
 VariableA   DCW 0xbeef
 VariableB   DCW 0x1234
+VariableC   DCW 0x1111
 
 ;* We need minimal memory setup of InRootSection placed in Code Section 
     AREA  |.text|, CODE, READONLY, ALIGN = 3    
@@ -33,16 +34,19 @@ main
     strh    R2,[R0]         ; Anw06 
     
 ;* const in var
-    mov     R5, #0xFE  ; Anw07
+    mov     R5, #0xFE  
     mov     R4, #0xAF       
-    lsl     R4, #8
+    lsl     R5, #8
 ;* 
     orr     R5, R4   ; verbinde beide zu 0xAFFE
-   ; Change value of VariableB to 0x1234
-    ldr     R6, =VariableB  ; Anw09
-    ldrb    R7, [R6]        ; Anw0A
-    ldrb    R1, [R6, #1]    ; Anw0B
-    lsl     R1, #8          ;
+    ldr     R4, =VariableC
+    strh    R5, [R4]
+
+; Change value of VariableB to 0x1234
+    ldr     R6, =VariableB  
+    ldrb    R7, [R6]   
+    ldrb    R1, [R6, #1]
+    lsl     R7, #8         
     orr     R7, R1, R7      ;
     strh    R7,[R6]         ;        
 
