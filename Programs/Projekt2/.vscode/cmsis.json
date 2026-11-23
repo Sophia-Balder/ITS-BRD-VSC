@@ -1,0 +1,9 @@
+{
+    "targetSet": {
+        "Projekt2": {
+            "activeTargetType": "ITSboard"
+        }
+    },
+    "activeSolution": "../Projekt2.csolution.yml",
+    "activeTarget": "ITSboard"
+}

@@ -1,53 +1,48 @@
 ;******************** (C) COPYRIGHT HAW-Hamburg ********************************
 ;* File Name          : main.s
-;* Author             : Martin Becke
+;* Author             : Martin Becke    
 ;* Version            : V1.0
 ;* Date               : 01.06.2021
-;* Description        : This is a simple main to setup three LEDs
-;                     :
-;                     :
+;* Description        : This is a simple main to demonstrate data transfer
+;                     : and manipulation.
+;                     : 
 ;
 ;*******************************************************************************
     EXTERN initITSboard ; Helper to organize the setup of the board
 
-    EXPORT main         ; we need this for the linker
-                        ;- In this context it set the entry point,too
+    EXPORT main         ; we need this for the linker - In this context it set the entry point,too
 
-; setup the peripherie - Mapping the GPIO
-PERIPH_BASE         equ 0x40000000
-AHB1PERIPH_BASE     equ (PERIPH_BASE + 0x00020000)
-GPIOD_BASE          equ (AHB1PERIPH_BASE + 0x0C00)
+ConstByteA  EQU 0xaffe
     
-GPIO_D_SET          equ (GPIOD_BASE + 0x18)
-GPIO_D_CLR          equ (GPIOD_BASE + 0x1A)
-    
+;* We need some data to work on
+    AREA DATA, DATA, align=2    
+VariableA   DCW 0xbeef
+VariableB   DCW 0x1234
 
-;* We need minimal memory setup of InRootSection placed in Code Section
-    AREA  |.text|, CODE, READONLY, ALIGN = 3
-    ALIGN
+;* We need minimal memory setup of InRootSection placed in Code Section 
+    AREA  |.text|, CODE, READONLY, ALIGN = 3    
+    ALIGN   
 main
     BL initITSboard             ; needed by the board to setup
-    nop                         ; no operation
-    LDR     R6, =GPIO_D_SET     ; get address of the GPIO data set register
-    LDR     R7, =GPIO_D_CLR     ; get address of the GPIO data clear register
-    MOV     R0, #0x03           ; load mask 0b0001
-    MOV     R1, #0x02           ; load mask 0b0010
-    MOV     R2, #0x40           ; load mask 0b0100
-    MOV     R3, #0x80           ; load mask 0b1000
-
-   ; Set LED
-    STRB    R0, [R6]    ; switch on LED D08 and D09 at the same time
-    STRB    R0, [R7]    ; switch off LED D08 and D09 at the same time
-
-    STRB    R2, [R6]    ; switch on LED D14
-    STRB    R3, [R6]    ; switch on LED D15
-    STRB    R0, [R6]    ; switch on LED D08
-    STRB    R0, [R7]    ; switch off LED D08
-    STRB    R0, [R6]    ; switch on LED D08
-    STRB    R1, [R6]    ; switch on LED D09
-    STRB    R2, [R7]    ; switch off LED D14
-    STRB    R3, [R7]    ; switch off LED D15
-    b .
+;* swap memory - Is there another, at least optimized approach?
+    ldr     R0,=VariableA   ; Anw01
+    ldrb    R2,[R0]         ; Anw02
+    ldrb    R3,[R0,#1]      ; Anw03
+    lsl     R2, #8          ; Anw04
+    orr     R2, R3          ; Anw05
+    strh    R2,[R0]         ; Anw06 
+    
+;* const in var
+    mov     R5,#ConstByteA  ; Anw07
+    strh    R5,[R0]         ; Anw08
+    
+;* Change value from x1234 to x4321
+    ldr     R1,=VariableB   ; Anw09
+    ldrh    R6,[R1]         ; Anw0A
+    mov     R7, #0x30ED     ; Anw0B
+    add     R6, R6, R7      ; Anw0C
+    strh    R6,[R1]         ; Anw0D
+    b .                     ; Anw0E
     
     ALIGN
     END

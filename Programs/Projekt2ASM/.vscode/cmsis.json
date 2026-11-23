@@ -1,0 +1,9 @@
+{
+    "targetSet": {
+        "ProjektASM2ASM": {
+            "activeTargetType": "ITSboard_Assembly"
+        }
+    },
+    "activeSolution": "../ProjektASM2ASM.csolution.yml",
+    "activeTarget": "ITSboard_Assembly"
+}
